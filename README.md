@@ -19,7 +19,7 @@ Website and future mobile application for logging my visits to NHL arenas! I'm t
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 26+
 - Python 3.13+
 - PostgreSQL 14+
 - Firebase project
@@ -34,8 +34,8 @@ uvicorn app.main:app --reload
 ```
 
 ```bash
-# Frontend (from frontend/)
-npm install && npm run web
+# Frontend (from frontend/). Use preferred boot for Android, iOS, or Web (my default currently for development)
+npm install && npx expo start
 ```
 
 ## Project Structure
@@ -46,7 +46,7 @@ nhl-arenas/
 │   ├── app/           # Application code
 │   ├── alembic/       # Database migrations
 │   └── Dockerfile
-├── frontend/          # Expo SDK 56 + Expo Router + NativeWind v4
+├── frontend/          # Expo SDK 58 + Expo Router + NativeWind v4
 │   └── app/           # File-based routes
 ├── ENV_SETUP.md       # Environment variable reference
 └── README.md
