@@ -58,7 +58,7 @@ async def get_latest_visit(
     visit = await get_latest_visit_for_user(user, db)
     if visit is None:
         return None
-    game = await lookup_game_for_visit(visit)
+    game = await lookup_game_for_visit(visit, db)
     return visit.model_copy(update={"game": game})
 
 
@@ -80,8 +80,7 @@ async def get_visits(
     logger.info("Request received to list visits for user: %s", user.id)
     visits, total = await get_users_visits(user, db, skip, limit)
     response.headers[X_TOTAL_COUNT] = str(total)
-    # TODO: Add saving game data to the DB and favor that over re-calling NHLE.
-    return await enrich_visits_with_game_scores(visits)
+    return await enrich_visits_with_game_scores(visits, db)
 
 
 @router.get(
@@ -99,9 +98,7 @@ async def get_visit(
 
     logger.info("Request received to get visit %s for user: %s", visit_id, user.id)
     visit = await get_visit_by_id_for_user(visit_id, user, db)
-    # TODO: Add saving game data to the DB and favor that over re-calling NHLE. 
-    # Refetch from NHLE if game is less than a day old (score changes while live).
-    game = await lookup_game_for_visit(visit)
+    game = await lookup_game_for_visit(visit, db)
     return visit.model_copy(update={"game": game})
 
 
@@ -121,8 +118,7 @@ async def create_visit(
 
     logger.info("Request received to create visit for user: %s", user.id)
     created_visit = await create_new_visit(visit, user, db)
-    # TODO: Add saving game data to the DB and favor that over re-calling NHLE.
-    game = await lookup_game_for_visit(created_visit)
+    game = await lookup_game_for_visit(created_visit, db)
     return created_visit.model_copy(update={"game": game})
 
 

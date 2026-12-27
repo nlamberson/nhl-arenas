@@ -28,6 +28,9 @@ export interface TeamResponse {
   city: string | null;
   /** Home arena id if the team is assigned to an arena. */
   arena_id: string | null;
+  nhl_team_id: number | null;
+  logo_url: string | null;
+  dark_logo_url: string | null;
 }
 
 export interface ArenaResponse {

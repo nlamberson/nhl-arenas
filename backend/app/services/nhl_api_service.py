@@ -44,13 +44,34 @@ def fetch_teams_from_nhl() -> list[dict[str, Any]]:
     except Exception as e:
         logger.debug("Could not get standings for city names: %s", e)
 
-    team_info = [_team_from_library(t, city_by_abbreviation) for t in teams if isinstance(t, dict)]
+    nhl_id_by_abbreviation: dict[str, int] = {}
+    try:
+        all_time_teams = client.teams.all_time_teams()
+        for team in all_time_teams:
+            if not isinstance(team, dict):
+                continue
+            abbreviation = str(team.get("triCode") or "").strip().upper()
+            nhl_team_id = team.get("id")
+            if abbreviation and isinstance(nhl_team_id, int):
+                nhl_id_by_abbreviation[abbreviation] = nhl_team_id
+    except Exception as e:
+        logger.warning("Could not fetch NHL team IDs: %s", e)
+
+    team_info = [
+        _team_from_library(t, city_by_abbreviation, nhl_id_by_abbreviation)
+        for t in teams
+        if isinstance(t, dict)
+    ]
     logger.info("Found %d teams and city names from nhl-api-py", len(team_info))
     return team_info
 
 
 # Helper methods
-def _team_from_library(team: dict[str, Any], city_by_abbreviation: dict[str, str] | None) -> dict[str, Any]:
+def _team_from_library(
+    team: dict[str, Any],
+    city_by_abbreviation: dict[str, str] | None,
+    nhl_id_by_abbreviation: dict[str, int] | None = None,
+) -> dict[str, Any]:
     """Map nhl-api-py team dict to format: name, abbreviation, city.
     Library returns 'abbr' (not 'abbreviation');
     """
@@ -59,10 +80,16 @@ def _team_from_library(team: dict[str, Any], city_by_abbreviation: dict[str, str
     city = None
     if city_by_abbreviation and abbreviation:
         city = city_by_abbreviation.get(abbreviation)
+    nhl_team_id = (nhl_id_by_abbreviation or {}).get(abbreviation)
+    logo = team.get("logo")
+    dark_logo = team.get("dark_logo")
     return {
         "name": name,
         "abbreviation": abbreviation,
         "city": city,
+        "nhl_team_id": nhl_team_id,
+        "logo_url": logo if isinstance(logo, str) else None,
+        "dark_logo_url": dark_logo if isinstance(dark_logo, str) else None,
     }
 
 

@@ -26,6 +26,9 @@ class Team(Base):
     name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     abbreviation: Mapped[str] = mapped_column(String(3), nullable=False, unique=True)
     city: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    nhl_team_id: Mapped[int | None] = mapped_column(unique=True, nullable=True)
+    logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    dark_logo_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     arena_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("arenas.id"),

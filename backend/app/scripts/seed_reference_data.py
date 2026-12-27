@@ -92,12 +92,22 @@ async def _upsert_teams(session: AsyncSession, teams_data: list[dict]) -> tuple[
             team = existing_teams[abbreviation]
             team.name = team_data.get("name") or team.name
             team.city = team_data.get("city")
+            nhl_team_id = team_data.get("nhl_team_id")
+            if isinstance(nhl_team_id, int):
+                team.nhl_team_id = nhl_team_id
+            if team_data.get("logo_url"):
+                team.logo_url = team_data["logo_url"]
+            if team_data.get("dark_logo_url"):
+                team.dark_logo_url = team_data["dark_logo_url"]
             updated += 1
         else:
             team = Team(
                 name=team_data.get("name") or "",
                 abbreviation=abbreviation,
                 city=team_data.get("city"),
+                nhl_team_id=team_data.get("nhl_team_id"),
+                logo_url=team_data.get("logo_url"),
+                dark_logo_url=team_data.get("dark_logo_url"),
             )
             session.add(team)
             existing_teams[abbreviation] = team

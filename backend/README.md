@@ -99,8 +99,10 @@ Teams and arenas are populated by a seed script (not migrations). After `alembic
 python -m app.scripts.seed_reference_data
 ```
 
-- **Teams:** Fetched from [nhl-api-py](https://github.com/coreyjs/nhl-api-py) (NHL API). Re-run to sync name/city changes.
+- **Teams:** Fetched from [nhl-api-py](https://github.com/coreyjs/nhl-api-py) (NHL API). Re-run to sync name/city changes, NHL team IDs, and logo URLs.
 - **Arenas:** Loaded from `app/data/arenas.json` (keyed by team abbreviation). Edit that file to add or update venues.
+- **Games:** Visit enrichment uses a shared database cache backed by `nhl-api-py` daily schedules. Terminal games stay cached; live and upcoming entries refresh after short TTLs.
+- **Team logos:** The API stores NHL CDN URLs and continues to proxy SVG bytes through the backend for CORS compatibility.
 
 View DB Data with the following nhl-arenas APIs: `GET /api/v1/teams`, `GET /api/v1/arenas`.
 
