@@ -47,4 +47,3 @@ class VisitResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     game: Optional[VisitGameResponse] = None
-    # TODO: Populate game from DB (once completed) to reduce NHLE calls in the service layer.

@@ -1,19 +1,23 @@
 """Fetch NHL team logo SVGs from the league CDN (server-side; avoids browser CORS)."""
 
 import re
+from urllib.parse import urlparse
 
 import httpx
 
 from app.core.exceptions import ResourceNotFoundError, ValidationError
 
-NHL_LOGO_CDN = "https://assets.nhle.com/logos/nhl/svg"
 _ABBR_PATTERN = re.compile(r"^[A-Z]{2,4}$")
 _LOGO_TIMEOUT = httpx.Timeout(10.0)
+_ALLOWED_LOGO_HOSTS = {"assets.nhle.com"}
 
 
 def normalize_logo_abbreviation(abbreviation: str) -> str:
     """Uppercase team abbreviation for CDN paths."""
-    return abbreviation.strip().upper()
+    normalized = abbreviation.strip().upper()
+    if not _ABBR_PATTERN.match(normalized):
+        raise ValidationError("abbreviation must be 2–4 letters")
+    return normalized
 
 
 def normalize_logo_variant(variant: str) -> str:
@@ -24,18 +28,20 @@ def normalize_logo_variant(variant: str) -> str:
     return normalized
 
 
-def nhl_team_logo_url(abbreviation: str, variant: str) -> str:
-    """Build the upstream NHL assets URL for a team logo SVG."""
+def validate_stored_logo_url(url: str, abbreviation: str, variant: str) -> str:
+    """Validate a stored NHL logo URL and require the expected assets host."""
     abbr = normalize_logo_abbreviation(abbreviation)
     if not _ABBR_PATTERN.match(abbr):
         raise ValidationError("abbreviation must be 2–4 letters")
-    logo_variant = normalize_logo_variant(variant)
-    return f"{NHL_LOGO_CDN}/{abbr}_{logo_variant}.svg"
+    normalize_logo_variant(variant)
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname not in _ALLOWED_LOGO_HOSTS:
+        raise ResourceNotFoundError("Team logo unavailable")
+    return url
 
 
-async def fetch_team_logo_svg(abbreviation: str, variant: str = "light") -> bytes:
+async def fetch_team_logo_svg(url: str) -> bytes:
     """Download team logo SVG bytes from the NHL CDN."""
-    url = nhl_team_logo_url(abbreviation, variant)
     async with httpx.AsyncClient(timeout=_LOGO_TIMEOUT) as client:
         try:
             response = await client.get(url)

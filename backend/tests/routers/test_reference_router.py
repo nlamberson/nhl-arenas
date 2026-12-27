@@ -9,6 +9,8 @@ from app.core.error_handlers import (
     request_validation_handler,
 )
 from app.core.exceptions import APIException
+from app.db.session import get_db
+from app.models.team import Team
 from app.routers import reference as reference_router
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -23,6 +25,22 @@ def reference_test_app() -> FastAPI:
     app.add_exception_handler(RequestValidationError, request_validation_handler)
     app.add_exception_handler(IntegrityError, integrity_error_handler)
     app.include_router(reference_router.router)
+    class FakeResult:
+        def scalar_one_or_none(self) -> Team:
+            return Team(
+                id=__import__("uuid").uuid4(),
+                name="Boston Bruins",
+                abbreviation="BOS",
+                nhl_team_id=6,
+                logo_url="https://assets.nhle.com/logos/nhl/svg/BOS_light.svg",
+                dark_logo_url="https://assets.nhle.com/logos/nhl/svg/BOS_dark.svg",
+            )
+    class FakeDb:
+        async def execute(self, *args: object, **kwargs: object) -> FakeResult:
+            return FakeResult()
+    async def override_db() -> FakeDb:
+        return FakeDb()
+    app.dependency_overrides[get_db] = override_db
     return app
 
 

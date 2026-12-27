@@ -28,3 +28,6 @@ class TeamResponse(BaseModel):
     abbreviation: str
     city: Optional[str] = None
     arena_id: Optional[uuid.UUID] = None
+    nhl_team_id: Optional[int] = None
+    logo_url: Optional[str] = None
+    dark_logo_url: Optional[str] = None
